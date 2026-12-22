@@ -2,4 +2,4 @@
 
 # contaminacion
 
-Created in [T3 Code](https://t3.codes).
+Interactive lessons that teach a beginner to build a full website about pollution.
