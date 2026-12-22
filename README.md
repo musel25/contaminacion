@@ -12,7 +12,7 @@ Open `course/index.html` in a browser, or run:
 npm start
 ```
 
-The course needs no installation and works without the internet. The steps on the real computer need Node 22.13 or higher, VS Code, and the internet for npm.
+The course needs no installation and works without the internet. The steps on the real computer need Linux, VS Code, and the internet.
 
 ## The 19 lessons
 
@@ -27,7 +27,7 @@ The course needs no installation and works without the internet. The steps on th
 
 Each lesson has an explanation, steps for the real computer, a question, and a note for the teacher. Most lessons also have an editor that checks the answer. The browser saves the code and the progress.
 
-The student builds the website in `~/pollution-site`, outside this repository.
+The student builds the website in `~/pollution-site`, outside this repository. The student installs Node, writes each file, and types the code. No template is used. Only boring parts have a Copy button.
 
 ## Change the course
 

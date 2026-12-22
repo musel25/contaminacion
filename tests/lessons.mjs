@@ -23,6 +23,22 @@ for (const { id, play } of lessons) {
     await status.filter({ hasText: 'Correct.' }).waitFor({ timeout: 6000 })
       .catch(async () => problems.push(`${id}: the solution fails: ${await page.locator('.play').innerText()}`))
   }
+  // The + lines and the unmarked lines together must be the full new file.
+  const wrong = await page.evaluate((id) => {
+    const steps = LESSONS.find((l) => l.id === id).blocks.flatMap((b) => b.computer ?? [])
+    const items = [...document.querySelectorAll('.steps > li')]
+    return steps.flatMap((step, i) => {
+      const bad = []
+      const code = items[i].querySelector('.file code')
+      const shown = code?.parentElement.classList.contains('changes')
+        ? [...code.children].filter((line) => line.tagName !== 'DEL').map((line) => line.textContent.trimEnd()).join('\n')
+        : code?.textContent
+      if (step.code && shown !== step.code) bad.push(`step ${i + 1} shows wrong code`)
+      if (Boolean(items[i].querySelector('.copy')) !== Boolean(step.boring)) bad.push(`step ${i + 1} copy button`)
+      return bad
+    })
+  }, id)
+  problems.push(...wrong.map((text) => `${id}: ${text}`))
   const answer = await page.evaluate((id) => LESSONS.find((l) => l.id === id).blocks.find((b) => b.quiz).quiz.answer, id)
   await page.locator('.options button').nth(answer).click()
   if (!(await page.locator('.quiz .feedback').innerText()).startsWith('Correct.')) problems.push(`${id}: quiz`)

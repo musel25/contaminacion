@@ -106,7 +106,7 @@ try {
         assert.ok(old.includes(marker), `${lesson.id}: marker is not in ${file}`)
         writeFileSync(path, old.replace(marker, step.code + marker))
       }
-      if (!step.cmd || /^(code|xdg-open) /.test(step.cmd)) continue
+      if (!step.cmd || step.manual || step.cmd.startsWith('xdg-open')) continue
       if (step.serve) { await start(step.serve, step.cmd, step.expect); continue }
       if (step.cmd.startsWith('node --watch')) continue // The database check does the restart.
 
@@ -115,7 +115,7 @@ try {
       if (typeCheck) writeFileSync(typed, readFileSync(typed, 'utf8').replace('pm25: 28', "pm25: 'a lot'"))
       const { ok, output } = terminal(step.cmd)
       assert.equal(ok, !typeCheck, `${lesson.id}: ${step.cmd}\n${output}`)
-      if (step.expect && !/-v$/.test(step.cmd)) assert.ok(output.includes(step.expect), `${lesson.id}: ${step.cmd}\n${output}`)
+      if (step.expect) assert.ok(output.includes(step.expect), `${lesson.id}: ${step.cmd}\n${output}`)
       if (typeCheck) {
         writeFileSync(typed, readFileSync(typed, 'utf8').replace("pm25: 'a lot'", 'pm25: 28'))
         const good = terminal('npx tsc --noEmit hello.ts')

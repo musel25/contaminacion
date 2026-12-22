@@ -7,7 +7,10 @@
 //   { table: { head, rows } }    small table
 //   { request: true }            animated request diagram
 //   { play }                     editor with an exercise
-//   { computer: [steps] }        steps for the real computer
+//   { computer: [steps] }        steps for the real computer. The student types the code.
+//                                If a file is not new, the page shows only what changes.
+//                                boring: true gives the step a Copy button.
+//                                manual: true tells the tests not to run the command.
 //   { trouble: [[problem, fix]] }
 //   { quiz: { q, options, answer, why } }   answer is an index
 //
@@ -88,23 +91,38 @@ window.LESSONS = [
           check: ({ logs }) => logs.some((l) => /hello,? clean air/i.test(l)) || 'Print the text Hello, clean air! Keep the quotes around it.',
         },
       },
-      { h: 'Now do it on the real computer' },
-      { p: 'The <b>terminal</b> is a window where you type commands. A command is one line. Press <kbd>Enter</kbd> to run it.' },
+      { h: 'Install Node yourself' },
+      { p: 'Now you use the real computer. The <b>terminal</b> is a window where you type commands. A command is one line. Press <kbd>Enter</kbd> to run it.' },
+      { p: 'In this course, <b>type the code and the commands</b>. Your fingers learn too. Only boring parts have a Copy button.' },
       {
         computer: [
+          { text: 'Open <a href="https://nodejs.org/en/download" target="_blank" rel="noopener">nodejs.org/en/download</a>. Choose the version with <b>LTS</b>, for <b>Linux</b> and <b>x64</b>. Click <b>Standalone Binary (.tar.xz)</b>. LTS means that the version gets corrections for a long time.' },
           { text: 'Open the terminal. Press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>T</kbd>.' },
-          { text: 'Check that Node is installed. You must see a version number, <code>v22.13</code> or higher.', cmd: 'node -v', expect: 'v22.22.1' },
-          { text: 'Check npm. It comes with Node. It installs code that other people wrote.', cmd: 'npm -v', expect: '9.2.0' },
-          { text: 'Make a folder for your website.', cmd: 'mkdir ~/pollution-site' },
-          { text: 'Go into the folder. <code>cd</code> means “change directory”.', cmd: 'cd ~/pollution-site' },
-          { text: 'Open the folder in the VS Code editor. The dot means “this folder”.', cmd: 'code .' },
+          { text: 'Go to the folder with the download. <code>cd</code> means “change directory”. The sign <code>~</code> means your home folder.', cmd: 'cd ~/Downloads', manual: true },
+          { text: 'Look at the files in this folder. Find the name that starts with <code>node-v</code>.', cmd: 'ls', manual: true },
+          { text: 'The download is a compressed file. Open it. The star means “any text here”, so you do not type the version.', cmd: 'tar -xf node-v*-linux-x64.tar.xz', manual: true },
+          { text: 'Move the new folder to your home folder, with the name <code>node</code>.', cmd: 'mv node-v*-linux-x64 ~/node', manual: true },
+          { text: 'The terminal does not know where Node is. The <b>PATH</b> is its list of folders with programs. This line adds your folder to the list. It is easy to make a mistake here, so you can copy it.', cmd: `echo 'export PATH="$HOME/node/bin:$PATH"' >> ~/.zshrc`, manual: true, boring: true },
+          { text: 'Close the terminal. Open a new one. Ask it where Node is.', cmd: 'which node', expect: 'A path that ends with /node/bin/node', manual: true },
+          { text: 'Ask Node for its version.', cmd: 'node -v', expect: 'v26, or a higher number', manual: true },
+          { text: 'Check npm. It comes with Node. It installs code that other people wrote.', cmd: 'npm -v', expect: 'A version number', manual: true },
+        ],
+      },
+      { p: 'You installed a program without an installer. An installation is only this: put the files in a folder, and tell the computer where they are.' },
+      { h: 'Run your first program' },
+      {
+        computer: [
+          { text: 'Make a folder for your website. It is empty. You will write each file in it.', cmd: 'mkdir ~/pollution-site' },
+          { text: 'Go into the folder.', cmd: 'cd ~/pollution-site' },
+          { text: 'Open the folder in the VS Code editor. The dot means “this folder”. If VS Code is not installed, get it from <a href="https://code.visualstudio.com" target="_blank" rel="noopener">code.visualstudio.com</a>.', cmd: 'code .', manual: true },
           { text: 'In VS Code, make a new file named <code>hello.js</code>. Type this line. Save with <kbd>Ctrl</kbd> + <kbd>S</kbd>.', file: 'hello.js', code: `console.log('Hello, world!')` },
           { text: 'Go back to the terminal. Tell Node to run the file.', cmd: 'node hello.js', expect: 'Hello, world!' },
         ],
       },
       {
         trouble: [
-          ['The terminal says <code>node: command not found</code>', 'Node is not installed. Get the LTS version from <a href="https://nodejs.org" target="_blank" rel="noopener">nodejs.org</a>. Then close the terminal and open it again.'],
+          ['The terminal says <code>node: command not found</code>', 'Close the terminal and open a new one. Then run <code>ls ~/node/bin</code>. You must see <code>node</code> in the list. If your terminal uses bash and not zsh, use <code>~/.bashrc</code> in the PATH command.'],
+          ['<code>which node</code> shows <code>/usr/bin/node</code>', 'The computer had a different Node before. The PATH line is not active. Open a new terminal. Then look at the last line of the file <code>~/.zshrc</code>.'],
           ['Node says <code>Cannot find module</code>', 'The terminal is in the wrong folder, or the file is not saved. Run <code>pwd</code> to see the folder. Run <code>ls</code> to see its files.'],
         ],
       },
@@ -117,7 +135,7 @@ window.LESSONS = [
         },
       },
     ],
-    teach: 'Let her type every command. Ask her what cd does before she presses Enter.',
+    teach: 'Keep your hands away from the keyboard. She types every command. Before each Enter, ask her what will happen.',
   },
 
   // ───────────────────────────── The page
@@ -220,7 +238,7 @@ window.LESSONS = [
       { h: 'Now do it on the real computer' },
       {
         computer: [
-          { text: 'Replace all of <code>index.html</code>. Save. Reload the browser.', file: 'index.html', code: `<!doctype html>
+          { text: 'Write the content in <code>index.html</code>. Save. Reload the browser.', file: 'index.html', code: `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -331,7 +349,7 @@ h1 {
   padding: 20px;
   border-radius: 8px;
 }` },
-          { text: 'Connect it to the page. Replace all of <code>index.html</code>. The new parts are the <code>link</code> line and the <code>div</code>.', file: 'index.html', code: `<!doctype html>
+          { text: 'Connect it to the page in <code>index.html</code>. The new parts are the <code>link</code> line and the <code>div</code>.', file: 'index.html', code: `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -537,7 +555,7 @@ console.log(getLevel(15))   // must print OK` },
       { h: 'Now do it on the real computer' },
       {
         computer: [
-          { text: 'Replace all of <code>air.js</code>.', file: 'air.js', code: `function getLevel(pm25) {
+          { text: 'Change <code>air.js</code>.', file: 'air.js', code: `function getLevel(pm25) {
   if (pm25 > 15) {
     return 'High'
   }
@@ -610,7 +628,7 @@ console.log(highReadings.map((reading) => reading.place))` },
       { h: 'Now do it on the real computer' },
       {
         computer: [
-          { text: 'Replace all of <code>air.js</code>.', file: 'air.js', code: `const readings = [
+          { text: 'Change <code>air.js</code>.', file: 'air.js', code: `const readings = [
   { place: 'North Park', pm25: 9 },
   { place: 'Main Street', pm25: 28 },
   { place: 'River School', pm25: 17 },
@@ -710,7 +728,7 @@ button.addEventListener('click', () => {
       { h: 'Now do it on the real computer' },
       {
         computer: [
-          { text: 'Replace all of <code>index.html</code>.', file: 'index.html', code: `<!doctype html>
+          { text: 'Change <code>index.html</code>.', file: 'index.html', code: `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -727,7 +745,7 @@ button.addEventListener('click', () => {
     <script src="script.js"></script>
   </body>
 </html>` },
-          { text: 'Replace all of <code>script.js</code>. Save and reload. Your page now does something.', file: 'script.js', code: `const input = document.querySelector('#pm25')
+          { text: 'Change <code>script.js</code>. Save and reload. Your page now does something.', file: 'script.js', code: `const input = document.querySelector('#pm25')
 const button = document.querySelector('#check')
 const result = document.querySelector('#result')
 
@@ -762,7 +780,7 @@ button.addEventListener('click', () => {
     id: 'hello-react',
     part: 3,
     title: 'Hello World React',
-    goal: 'Create a React project and change its first component.',
+    goal: 'Build a React project from an empty folder.',
     blocks: [
       { p: 'In React, you build a page from <b>components</b>. A component is a JavaScript function that returns what looks like HTML. That mix is named <b>JSX</b>.' },
       { code: `function App() {
@@ -801,24 +819,53 @@ export default App` },
       },
       { h: 'Now do it on the real computer' },
       { p: 'Browsers do not understand JSX. <b>Vite</b> is a tool that changes it into normal JavaScript. It also reloads the page for you each time you save.' },
+      { p: 'Many people start with a template that makes all the files. You will not. You will write each file, and you will know why it is there.' },
       {
         computer: [
-          { text: 'Create a React project in a new folder named <code>client</code>. If npm asks a question, press <kbd>Enter</kbd>.', cmd: 'cd ~/pollution-site\nnpm create vite@latest client -- --template react --no-interactive' },
-          { text: 'Go into the folder. Install the packages. They go in the folder <code>node_modules</code>. Never edit that folder.', cmd: 'cd client\nnpm install' },
-          { text: 'Start the project. This command does not end. It continues to work until you press <kbd>Ctrl</kbd> + <kbd>C</kbd>.', cmd: 'npm run dev', expect: 'Local: http://localhost:5173/', serve: 'client' },
-          { text: 'Open <a href="http://localhost:5173" target="_blank" rel="noopener">http://localhost:5173</a>. The word <code>localhost</code> means “this computer”.' },
-          { text: 'In VS Code, open <code>client/src/App.jsx</code>. Delete everything. Write this and save. The page changes immediately.', file: 'client/src/App.jsx', code: `function App() {
+          { text: 'Make a folder for the frontend, and a folder <code>src</code> inside it for your code.', cmd: 'cd ~/pollution-site\nmkdir client\nmkdir client/src\ncd client' },
+          { text: 'Create <code>package.json</code>. It is the list of facts about your project. The second command says that you use modern <code>import</code> lines.', cmd: 'npm init -y\nnpm pkg set type=module' },
+          { text: 'Install React. It has two packages: <code>react</code> has the components, and <code>react-dom</code> puts them on a page.', cmd: 'npm install react react-dom' },
+          { text: 'Install Vite and its React plugin. <code>--save-dev</code> means “only for the work, not for the visitor”.', cmd: 'npm install --save-dev vite @vitejs/plugin-react' },
+          { text: 'Look at the folder. npm put all the packages in <code>node_modules</code>. Never edit that folder. Then open <code>package.json</code> in VS Code and find your four packages.', cmd: 'ls' },
+          { text: 'Make a short name for the start command. Now <code>npm run dev</code> means “run Vite”.', cmd: 'npm pkg set scripts.dev=vite' },
+          { text: 'Tell Vite to use React. Make the file <code>client/vite.config.js</code>.', file: 'client/vite.config.js', code: `import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+export default defineConfig({
+  plugins: [react()],
+})` },
+          { text: 'Make the page: <code>client/index.html</code>. The body is almost empty. React will fill the <code>div</code>.', file: 'client/index.html', code: `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <title>Air readings</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>` },
+          { text: 'Write your component: <code>client/src/App.jsx</code>. The last line lets other files import it.', file: 'client/src/App.jsx', code: `function App() {
   const topic = 'clean air'
 
   return <h1>Hello, {topic}!</h1>
 }
 
 export default App` },
-          { text: 'Replace all of <code>client/src/index.css</code> with your own style.', file: 'client/src/index.css', code: HELLO_REACT_CSS },
+          { text: 'Connect the component and the page: <code>client/src/main.jsx</code>. It finds the <code>div</code> with the id <code>root</code>, and puts <code>App</code> in it.', file: 'client/src/main.jsx', code: `import { createRoot } from 'react-dom/client'
+import App from './App.jsx'
+import './index.css'
+
+const root = document.querySelector('#root')
+createRoot(root).render(<App />)` },
+          { text: 'Make <code>client/src/index.css</code>. You already know CSS, so you can copy this one.', file: 'client/src/index.css', code: HELLO_REACT_CSS, boring: true },
+          { text: 'Start the project. This command does not end. It continues to work until you press <kbd>Ctrl</kbd> + <kbd>C</kbd>.', cmd: 'npm run dev', expect: 'Local: http://localhost:5173/', serve: 'client' },
+          { text: 'Open <a href="http://localhost:5173" target="_blank" rel="noopener">http://localhost:5173</a>. The word <code>localhost</code> means “this computer”. Change the topic in <code>App.jsx</code> and save. The page changes immediately.' },
         ],
       },
       { trouble: [
         ['<code>http://localhost:5173</code> does not open', 'Check that <code>npm run dev</code> still runs in the terminal. Read the address that it prints. The number can be different.'],
+        ['The page is white', 'Press <kbd>F12</kbd> and read the Console. Check the id <code>root</code> in <code>index.html</code>. Check each file name and each <code>import</code> line.'],
         ['npm says <code>Could not read package.json</code>', 'The terminal is in the wrong folder. Run <code>cd ~/pollution-site/client</code>.'],
       ] },
       {
@@ -830,7 +877,7 @@ export default App` },
         },
       },
     ],
-    teach: 'Open client/src/main.jsx together. Find the line that puts App on the page. You do not need to change it.',
+    teach: 'Ask her to follow the path with her finger: index.html loads main.jsx, main.jsx loads App.jsx, and App.jsx makes the heading.',
   },
   {
     id: 'props',
@@ -912,7 +959,7 @@ export default App` },
       { h: 'Now do it on the real computer' },
       {
         computer: [
-          { text: 'Keep <code>npm run dev</code> on. Replace all of <code>client/src/App.jsx</code>.', file: 'client/src/App.jsx', code: `const readings = [
+          { text: 'Keep <code>npm run dev</code> on. Change <code>client/src/App.jsx</code>.', file: 'client/src/App.jsx', code: `const readings = [
   { id: 1, place: 'North Park', pm25: 9 },
   { id: 2, place: 'Main Street', pm25: 28 },
   { id: 3, place: 'River School', pm25: 17 },
@@ -1049,7 +1096,7 @@ export default App` },
       { h: 'Now do it on the real computer' },
       {
         computer: [
-          { text: 'Replace all of <code>client/src/App.jsx</code>. Then click the button in your browser.', file: 'client/src/App.jsx', code: `import { useState } from 'react'
+          { text: 'Change <code>client/src/App.jsx</code>. Then click the button in your browser.', file: 'client/src/App.jsx', code: `import { useState } from 'react'
 
 const readings = [
   { id: 1, place: 'North Park', pm25: 9 },
@@ -1156,7 +1203,7 @@ app.listen(3000)` },
       {
         computer: [
           { text: 'Create the folder for the server.', cmd: 'mkdir ~/pollution-site/server\ncd ~/pollution-site/server' },
-          { text: 'Create the file <code>package.json</code>. It is the list of facts about your project.', cmd: 'npm init -y\nnpm pkg set type=module' },
+          { text: 'Create <code>package.json</code>, as you did for the frontend. Try to remember the two commands before you look.', cmd: 'npm init -y\nnpm pkg set type=module' },
           { text: 'Install Express.', cmd: 'npm install express' },
           { text: 'Make the file <code>server/server.js</code>.', file: 'server/server.js', code: `import express from 'express'
 
@@ -1242,7 +1289,7 @@ app.listen(3000)` },
       { h: 'Now do it on the real computer' },
       {
         computer: [
-          { text: 'Replace all of <code>server/server.js</code>.', file: 'server/server.js', code: `import express from 'express'
+          { text: 'Change <code>server/server.js</code>.', file: 'server/server.js', code: `import express from 'express'
 
 const app = express()
 
@@ -1261,7 +1308,7 @@ app.listen(3000, (error) => {
   console.log('Server: http://localhost:3000')
 })` },
           { text: 'Open <a href="http://localhost:3000/api/readings" target="_blank" rel="noopener">http://localhost:3000/api/readings</a>. You see the data without any design. That is the API.' },
-          { text: 'Tell Vite to send all <code>/api</code> requests to your server. Replace all of <code>client/vite.config.js</code>.', file: 'client/vite.config.js', code: `import react from '@vitejs/plugin-react'
+          { text: 'Tell Vite to send all <code>/api</code> requests to your server. Change <code>client/vite.config.js</code>.', file: 'client/vite.config.js', code: `import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
 export default defineConfig({
@@ -1272,7 +1319,7 @@ export default defineConfig({
     },
   },
 })` },
-          { text: 'Replace all of <code>client/src/App.jsx</code>. The list is not in the code now. It comes from the server.', file: 'client/src/App.jsx', code: `import { useEffect, useState } from 'react'
+          { text: 'Change <code>client/src/App.jsx</code>. The list is not in the code now. It comes from the server.', file: 'client/src/App.jsx', code: `import { useEffect, useState } from 'react'
 
 function Reading({ place, pm25 }) {
   return (
@@ -1406,7 +1453,7 @@ app.listen(3000)` },
       { h: 'Now do it on the real computer' },
       {
         computer: [
-          { text: 'Replace all of <code>server/server.js</code>.', file: 'server/server.js', code: `import express from 'express'
+          { text: 'Change <code>server/server.js</code>.', file: 'server/server.js', code: `import express from 'express'
 
 const app = express()
 app.use(express.json())
@@ -1438,7 +1485,7 @@ app.listen(3000, (error) => {
   if (error) throw error
   console.log('Server: http://localhost:3000')
 })` },
-          { text: 'Replace all of <code>client/src/App.jsx</code>. The new parts are the function <code>addReading</code> and the form.', file: 'client/src/App.jsx', code: `import { useEffect, useState } from 'react'
+          { text: 'Change <code>client/src/App.jsx</code>. The new parts are the function <code>addReading</code> and the form.', file: 'client/src/App.jsx', code: `import { useEffect, useState } from 'react'
 
 function Reading({ place, pm25 }) {
   return (
@@ -1571,7 +1618,7 @@ SELECT * FROM readings WHERE pm25 > 15;` },
       { p: 'Node has SQLite inside it, so you install nothing. The database is one file: <code>readings.db</code>.' },
       {
         computer: [
-          { text: 'Replace all of <code>server/server.js</code>. Look at what changed: the list became a table.', file: 'server/server.js', code: `import express from 'express'
+          { text: 'Change <code>server/server.js</code>. Look at what changed: the list became a table.', file: 'server/server.js', code: `import express from 'express'
 import { DatabaseSync } from 'node:sqlite'
 
 const db = new DatabaseSync('readings.db')
@@ -1610,7 +1657,7 @@ app.listen(3000, (error) => {
   if (error) throw error
   console.log('Server: http://localhost:3000')
 })` },
-          { text: 'Look at the server terminal. Node 22 shows an <code>ExperimentalWarning</code> about SQLite. It is not an error. You can ignore it.' },
+          { text: 'Look at the server terminal. Some versions of Node show an <code>ExperimentalWarning</code> about SQLite. It is not an error. You can ignore it.' },
           { text: 'Reload your website. The list is empty, because the table is new. Add three readings with the form.' },
           { text: 'Stop the server with <kbd>Ctrl</kbd> + <kbd>C</kbd>. Start it again. Reload the page. Your readings are still there.', cmd: 'node --watch server.js' },
         ],
@@ -1682,7 +1729,7 @@ console.log(getLevel({ place: 'Main Street', pm25: 28 }))` },
           { text: 'Change the value back to <code>28</code>.' },
         ],
       },
-      { p: 'For your next React project, use the TypeScript template: <code>--template react-ts</code>.' },
+      { p: 'For a future project, the command <code>npm create vite@latest</code> can do the setup for you, with TypeScript. You did the setup yourself, so you know what it makes.' },
       {
         quiz: {
           q: 'When does TypeScript help you most?',

@@ -136,11 +136,67 @@ async function copy(text, button) {
 const copyButton = (text, what) => el('button', { type: 'button', class: 'copy', 'aria-label': `Copy ${what}`, onclick: (event) => copy(text, event.currentTarget) }, 'Copy')
 
 const codeBlock = (code, lang) => el('pre', { class: 'code', tabindex: 0 }, el('code', { html: highlight(code, lang) }))
-const fileBlock = (name, code) => el('div', { class: 'window file' },
-  el('div', { class: 'bar' }, el('span', {}, name), copyButton(code, name)), codeBlock(code, langOf(name)))
-const terminalBlock = (command) => el('div', { class: 'window terminal' },
-  el('div', { class: 'bar' }, el('span', {}, 'Terminal'), copyButton(command, 'the command')),
+const fileBlock = (name, body, action) => el('div', { class: 'window file' },
+  el('div', { class: 'bar' }, el('span', {}, name), action ? el('span', { class: 'action' }, action) : null), body)
+const terminalBlock = (command, boring) => el('div', { class: 'window terminal' },
+  el('div', { class: 'bar' }, el('span', {}, 'Terminal'), boring ? copyButton(command, 'the command') : null),
   el('pre', { tabindex: 0 }, command.split('\n').map((line) => el('code', { class: 'command' }, line))))
+
+// The student changes the same files many times. This finds what a file had before each step.
+const before = new Map()
+{
+  const current = {}
+  for (const step of LESSONS.flatMap((lesson) => lesson.blocks.flatMap((block) => block.computer ?? []))) {
+    if (step.file) {
+      before.set(step, current[step.file])
+      current[step.file] = step.code
+    } else if (step.edit) {
+      const [file, marker] = step.edit
+      current[file] = current[file].replace(marker, () => step.code + marker)
+    }
+  }
+}
+
+// Compares two files. Gives a list of [kind, line], and kind is 'same', 'add', or 'remove'.
+function compareLines(oldCode, newCode) {
+  const a = oldCode.split('\n')
+  const b = newCode.split('\n')
+  const common = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0))
+  for (let i = a.length - 1; i >= 0; i--) {
+    for (let j = b.length - 1; j >= 0; j--) {
+      common[i][j] = a[i] === b[j] ? common[i + 1][j + 1] + 1 : Math.max(common[i + 1][j], common[i][j + 1])
+    }
+  }
+  const lines = []
+  let i = 0
+  let j = 0
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) { lines.push(['same', b[j]]); i++; j++ }
+    else if (i < a.length && (j === b.length || common[i + 1][j] >= common[i][j + 1])) lines.push(['remove', a[i++]])
+    else lines.push(['add', b[j++]])
+  }
+  return lines
+}
+
+function stepFile(step) {
+  if (step.edit) return fileBlock(step.edit[0], codeBlock(step.code, langOf(step.edit[0])), 'Add these lines')
+  const { file, code } = step
+  const lang = langOf(file)
+  if (step.boring) return fileBlock(file, codeBlock(code, lang), copyButton(code, file))
+  const old = before.get(step)
+  if (old === undefined) return fileBlock(file, codeBlock(code, lang), 'New file. Type it')
+
+  const lines = compareLines(old, code)
+  const real = lines.filter(([, line]) => line.trim())
+  const kept = real.filter(([kind]) => kind === 'same').length
+  if (kept / real.filter(([kind]) => kind !== 'remove').length < 0.35) {
+    return fileBlock(file, codeBlock(code, lang), 'Delete the old code. Type this')
+  }
+  const tags = { same: 'span', add: 'ins', remove: 'del' }
+  const body = el('pre', { class: 'code changes', tabindex: 0 }, el('code', {},
+    lines.map(([kind, line]) => el(tags[kind], { html: highlight(line, lang) || ' ' }))))
+  return fileBlock(file, body, lines.some(([kind]) => kind === 'remove') ? 'Type the + lines. Delete the − lines' : 'Type the + lines')
+}
 
 const tableBlock = ({ head, rows }) => el('div', { class: 'table' }, el('table', {},
   el('thead', {}, el('tr', {}, head.map((cell) => el('th', { scope: 'col' }, cell)))),
@@ -178,8 +234,8 @@ function computerBlock(steps, lesson, blockIndex) {
       box,
       el('div', { class: 'step-body' },
         el('p', { html: step.text }),
-        step.cmd ? terminalBlock(step.cmd) : null,
-        step.code ? fileBlock(step.file ?? step.edit[0], step.code) : null,
+        step.cmd ? terminalBlock(step.cmd, step.boring) : null,
+        step.code ? stepFile(step) : null,
         step.expect ? el('div', { class: 'expect' }, el('span', {}, 'You must see:'), el('samp', {}, step.expect)) : null))
     box.addEventListener('change', () => {
       if (box.checked) ticked.add(index)
@@ -338,7 +394,7 @@ function playBlock(play, lesson) {
 
   const solution = { ...play.files, ...play.solution }
   const answer = el('details', { class: 'solution' }, el('summary', {}, 'Show one correct answer'),
-    Object.keys(play.solution).map((name) => fileBlock(name, solution[name])),
+    Object.keys(play.solution).map((name) => fileBlock(name, codeBlock(solution[name], langOf(name)))),
     el('button', { type: 'button', onclick: () => setAll(solution) }, 'Put this in the editor'))
 
   const block = el('section', { class: 'play', 'aria-label': 'Exercise' },
