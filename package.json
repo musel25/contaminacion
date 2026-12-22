@@ -1,0 +1,20 @@
+{
+  "name": "contaminacion-course",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/open.mjs",
+    "build:vendor": "node scripts/build-vendor.mjs",
+    "test:lessons": "node tests/lessons.mjs",
+    "test:follow": "node tests/follow-course.mjs",
+    "check": "npm run test:lessons && npm run test:follow"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "sql.js": "^1.17.0",
+    "sucrase": "^3.35.1"
+  }
+}
