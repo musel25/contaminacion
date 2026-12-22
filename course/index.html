@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Build a website about pollution</title>
+    <meta name="description" content="Interactive lessons: from the first Hello World to a full website.">
+    <link rel="icon" href="../assets/icon.svg">
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <a class="skip" href="#main">Go to the lesson</a>
+    <div class="layout">
+      <header class="side">
+        <a class="brand" href="#/">
+          <span id="side-filter"></span>
+          <span><b>Build a website about pollution</b><span id="progress"></span></span>
+        </a>
+        <button id="menu" type="button" aria-expanded="false" aria-controls="lesson-nav">Lessons</button>
+        <nav id="lesson-nav" aria-label="Lessons"></nav>
+      </header>
+      <main id="main" tabindex="-1"></main>
+    </div>
+    <noscript>This course needs JavaScript. Turn it on in the browser settings.</noscript>
+    <script src="lessons.js"></script>
+    <script src="runners.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
